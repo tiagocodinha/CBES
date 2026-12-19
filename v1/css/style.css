@@ -548,3 +548,44 @@ details.mais .docs { margin-top: 14px; }
 .menu-fechar:hover { background: var(--navy); border-color: var(--navy); color: #fff; transform: rotate(90deg); }
 .menu-fechar svg { width: 20px; height: 20px; }
 @media (max-width: 860px) { .menu-painel { padding-top: 0; } }
+
+/* Parceiros e apoios */
+.parceiros .cabeca { margin-bottom: 32px; }
+.carrossel {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.carrossel-pista { display: flex; width: max-content; animation: carrossel 40s linear infinite; }
+.carrossel:hover .carrossel-pista { animation-play-state: paused; }
+.carrossel ul { display: flex; gap: 20px; margin: 0; padding: 0 10px; list-style: none; }
+.carrossel .logo {
+  display: flex; align-items: center; justify-content: center;
+  height: 112px; padding: 18px 32px;
+  background: #fff; border: 1px solid var(--linha); border-radius: var(--raio);
+}
+.carrossel .logo img { height: 72px; width: auto; max-width: 240px; object-fit: contain; }
+.carrossel .logo.verde { background: #3fae8b; border-color: #3fae8b; padding: 0; overflow: hidden; }
+.carrossel .logo.verde img { height: 112px; max-width: none; }
+@keyframes carrossel { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .carrossel { -webkit-mask-image: none; mask-image: none; }
+  .carrossel-pista { animation: none; width: auto; justify-content: center; }
+  .carrossel ul { flex-wrap: wrap; justify-content: center; }
+  .carrossel ul[aria-hidden] { display: none; }
+}
+.apoios { margin-top: 48px; }
+.apoio { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; }
+.apoio > img { width: 100%; height: 170px; object-fit: cover; display: block; background: var(--fundo); }
+.apoio > img.contido { object-fit: contain; padding: 28px 32px; }
+.apoio > div { padding: 24px 26px 28px; }
+.apoio h3 { font-size: 1.1rem; margin-bottom: .5em; }
+.apoio p { margin: 0; color: var(--suave); font-size: .95rem; }
+.apoio .ligacao { margin-top: 14px; }
+.ficha-texto { margin: 18px 0 4px; font-size: .9rem; color: var(--suave); }
+@media (max-width: 560px) {
+  .carrossel .logo { height: 88px; padding: 14px 22px; }
+  .carrossel .logo img { height: 54px; }
+  .carrossel .logo.verde img { height: 88px; }
+}
+.apoio > img.direita { object-position: right center; }
