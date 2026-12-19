@@ -587,3 +587,7 @@ details.mais .docs { margin-top: 14px; }
   .carrossel .logo.verde img { height: 68px; }
 }
 .apoio > img.direita { object-position: right center; }
+.g5 { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 1024px) { .g5 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 860px) { .g5 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .g5 { grid-template-columns: 1fr; } }
