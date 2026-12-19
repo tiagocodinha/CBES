@@ -47,7 +47,7 @@
 
 // Formulário de contacto
 // Enquanto não houver serviço de envio, data-endpoint fica vazio e é mostrado um aviso.
-// Quando houver (ex.: Formspree), basta colocar o URL em data-endpoint no contactos.html.
+// Quando houver (ex.: Formspree), basta colocar o URL em data-endpoint em contactos/index.html.
 (function () {
   var form = document.getElementById('form-contacto');
   if (!form) return;
