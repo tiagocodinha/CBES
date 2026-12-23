@@ -85,12 +85,13 @@
 })();
 
 // Visualizador de documentos PDF numa janela, sem sair da página.
-// Nos navegadores sem visualizador de PDF integrado (ex.: Chrome em Android),
-// a ligação abre o documento num novo separador, como alternativa.
+// No computador usa o visualizador do navegador. Em telemóveis e tablets, onde
+// este falha ou obriga a descarregar, usa o leitor de js/leitor-pdf.js.
 (function () {
+  var guiao = document.currentScript;
   var ligacoes = document.querySelectorAll('[data-ver-pdf]');
   if (!ligacoes.length || typeof HTMLDialogElement !== 'function') return;
-  if (navigator.pdfViewerEnabled === false) return;
+  var tatil = navigator.pdfViewerEnabled === false || window.matchMedia('(pointer: coarse)').matches;
 
   var icones = {
     download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
@@ -99,7 +100,7 @@
   };
 
   var visor = document.createElement('dialog');
-  visor.className = 'visor';
+  visor.className = tatil ? 'visor tatil' : 'visor';
   visor.setAttribute('aria-labelledby', 'visor-titulo');
   visor.innerHTML =
     '<div class="visor-barra">' +
@@ -118,9 +119,53 @@
   var descarregar = visor.querySelector('.visor-descarregar');
   var abrirNovo = visor.querySelector('.visor-abrir');
   var carregar = visor.querySelector('.visor-carregar');
+  var corpo = visor.querySelector('.visor-corpo');
   var origem = null;
+  var fecharLeitor = null;
+  var abertura = 0;
 
-  iframe.addEventListener('load', function () { carregar.style.display = 'none'; });
+  if (!tatil) iframe.addEventListener('load', function () { carregar.style.display = 'none'; });
+
+  // O leitor só é descarregado quando se abre o primeiro documento
+  var leitor = null;
+  function obterLeitor() {
+    if (!leitor) {
+      leitor = new Promise(function (resolver, rejeitar) {
+        var s = document.createElement('script');
+        s.type = 'module';
+        s.src = new URL('leitor-pdf.js', guiao.src).href;
+        s.onload = function () { if (window.LeitorPDF) resolver(window.LeitorPDF); else rejeitar(new Error('leitor')); };
+        s.onerror = rejeitar;
+        document.head.appendChild(s);
+      });
+      leitor.catch(function () { leitor = null; });
+    }
+    return leitor;
+  }
+
+  function abrirNoLeitor(url) {
+    var vez = ++abertura;
+    function falhou() {
+      if (vez !== abertura) return;
+      carregar.textContent = '';
+      var a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = 'Não foi possível mostrar o documento. Toque aqui para o abrir.';
+      carregar.appendChild(a);
+      carregar.style.display = '';
+    }
+    carregar.textContent = 'A carregar documento…';
+    obterLeitor().then(function (l) {
+      if (vez !== abertura) return;
+      fecharLeitor = l.abrir(corpo, url, {
+        progresso: function (n) { carregar.textContent = 'A carregar documento… ' + n + '%'; },
+        pronto: function () { carregar.style.display = 'none'; },
+        erro: falhou
+      });
+    }).catch(falhou);
+  }
 
   function abrir(url, nome) {
     titulo.textContent = nome;
@@ -129,7 +174,8 @@
     descarregar.setAttribute('download', url.split('/').pop());
     abrirNovo.href = url;
     carregar.style.display = '';
-    iframe.src = url + '#view=FitH&navpanes=0';
+    if (tatil) abrirNoLeitor(url);
+    else iframe.src = url + '#view=FitH&navpanes=0';
     document.body.classList.add('sem-scroll');
     visor.showModal();
   }
@@ -137,7 +183,9 @@
   function fechar() { visor.close(); }
 
   visor.addEventListener('close', function () {
-    iframe.src = 'about:blank';
+    abertura++;
+    if (fecharLeitor) { fecharLeitor(); fecharLeitor = null; }
+    if (!tatil) iframe.src = 'about:blank';
     document.body.classList.remove('sem-scroll');
     if (origem) origem.focus();
   });
